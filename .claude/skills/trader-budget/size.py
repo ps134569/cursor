@@ -442,8 +442,11 @@ def report(result, orders, source=""):
     lines.append("%-7s %-22s %8s %11s" % ("", "left idle", "", money(r["idle"])))
     if r["idle"] >= 1:
         lines.append("")
+        all_capped = bool(r["positions"]) and all(p["capped"] for p in r["positions"])
         lines.append("Left idle %s: %s" % (money(r["idle"]), (
-            "whole shares do not divide evenly" if r["whole_shares"]
+            "every stock is at its cap (%s%%, only %d stock%s to hold); add stocks or raise max_position_pct"
+            % (_num(r["max_position_pct"]), len(r["positions"]), "" if len(r["positions"]) == 1 else "s")
+            if all_capped else "whole shares do not divide evenly" if r["whole_shares"]
             else "every stock is at its cap; add stocks or raise max_position_pct")))
     for d in r["dropped"]:
         lines.append("Dropped %s: %s" % (d["ticker"], d["reason"]))
