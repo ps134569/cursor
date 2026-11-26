@@ -231,7 +231,7 @@ def check(orders, cfg, portfolio=None, prices=None, state=None, today=None):
                 reasons.append("asset: %s is an option contract; options are off "
                                "(\"allow_options\": false)" % sym)
             else:
-                warns.append("option order: options can lose 100%% of what you pay")
+                warns.append("option order: options can lose 100% of what you pay")
         elif sym and market == "NSE":
             if not NSE_TICKER.match(sym):
                 reasons.append("asset: %s does not look like an NSE equity symbol" % sym)
@@ -240,7 +240,7 @@ def check(orders, cfg, portfolio=None, prices=None, state=None, today=None):
                 reasons.append("asset: %s is an option contract; options are off "
                                "(\"allow_options\": false)" % sym)
             else:
-                warns.append("option order: options can lose 100%% of what you pay")
+                warns.append("option order: options can lose 100% of what you pay")
         elif sym and ("/" in sym or not TICKER.match(sym)):
             reasons.append("asset: %s does not look like a US stock or ETF ticker; "
                            "this pack trades stocks and ETFs only" % sym)
