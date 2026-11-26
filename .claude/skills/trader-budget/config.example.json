@@ -1,4 +1,5 @@
 {
+  "market": "US",
   "budget": 5000,
   "cash_buffer_pct": 10,
   "max_position_pct": 25,
@@ -12,5 +13,7 @@
   "allow_options": false,
   "allow_margin": false,
   "allow_short": false,
-  "sec_user_agent": "Your Name you@example.com"
+  "sec_user_agent": "Your Name you@example.com",
+  "max_risk_per_trade_pct": null,
+  "allow_futures": false
 }

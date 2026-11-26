@@ -10,6 +10,7 @@ description: >-
   "my portfolio drifted", "bring it back to the targets", "I added money",
   "the new 13F changed the weights", "am I overweight", or on a schedule
   (monthly or quarterly) after /trader-copycat updates the targets.
+  With "market": "NSE" it rebalances in whole shares and rupees.
 argument-hint: "[band in points]"
 ---
 

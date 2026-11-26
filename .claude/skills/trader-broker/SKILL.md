@@ -11,6 +11,7 @@ description: >-
   to "Needs approval". Use when the user says "place the orders", "buy it",
   "execute", "send it to my broker", "connect Alpaca", "connect Interactive
   Brokers", "set up paper trading", or after /trader-risk passes.
+  For NSE orders it shows the Zerodha Kite place_order ticket instead, with the same yes-per-order rule.
 argument-hint: "[order number]"
 ---
 
@@ -150,6 +151,20 @@ buttons: Allow once, Deny. Allow once sends it to the paper account.
 - Never asks for, reads, stores or repeats API keys or passwords.
 - Never switches `ALPACA_PAPER_TRADE` or `"paper"` to live. The user does that themselves.
 - Never calls `close_all_positions`, `cancel_all_orders`, option or crypto order tools on its own.
+
+## NSE: Zerodha Kite
+
+Orders with `"exchange": "NSE"` (or `"market": "NSE"` in the config) are shown
+as the arguments of Kite Connect's `place_order`: `variety`, `exchange`,
+`tradingsymbol`, `transaction_type`, `quantity` (whole shares), `product`
+(`CNC` delivery, `MIS` intraday), `order_type` and `validity`. Zerodha
+publishes an official Kite MCP server; connect it in Claude (Customize >
+Connectors) using the URL from Zerodha's own Kite MCP documentation, log in
+through Kite's page (never paste a password or API secret into the chat), and
+set its order tools to "Needs approval". A stop-loss from `/trader-nse` is a
+separate SL-M sell order and gets its own ticket and its own yes. With
+`"broker": "none"` the ticket is a paper record only. Other Indian brokers:
+show the ticket and let the user place it themselves.
 
 ## Safety
 

@@ -10,6 +10,7 @@ description: >-
   says "what are my gains", "cost basis", "tax lots", "tax-loss harvest",
   "what would selling cost me in tax", "short or long term", "wash sale", or
   before selling anything.
+  With "market": "NSE" it uses Indian rules: 12-month long term, no wash sale, a rough FY tax estimate.
 argument-hint: "[ticker]"
 ---
 
@@ -88,6 +89,19 @@ it flags a wash sale instead of proposing the sell.
 It never files anything, never gives a tax rate or a tax bill, never tells
 the user what they owe, never places an order, and never proposes a harvest
 that it can see would be a wash sale.
+
+## India
+
+With `"market": "NSE"` in the config (or `--country IN`): amounts in rupees,
+listed shares are long term after more than 12 months, no wash-sale check (the
+Income-tax Act has none, but a sale and instant rebuy only to book a loss can
+still be questioned), and `report` adds a rough tax figure for the financial
+year (April to March): short-term gains 20%, long-term gains 12.5% above the
+₹1.25 lakh exemption, 4% cess, short-term losses set off against either kind,
+long-term losses only against long-term gains. These are the July 2024 budget
+rates; check the current year. Intraday and F&O are business income (slab
+rate, and F&O usually needs audit thresholds checked), outside these lots: say
+so, and point to a chartered accountant.
 
 ## Safety
 

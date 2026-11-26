@@ -26,7 +26,8 @@ How the money is split:
   5. rounding      whole dollars by default (--cents for cents); the rounding
                    dollar goes to the biggest position that is not capped, so
                    every dollar of the investable money is used
-  6. whole shares  only with --whole-shares or "fractional": false; needs
+  6. whole shares  with --whole-shares, "fractional": false, or "market":
+                   "NSE" (NSE has no fractional shares); needs
                    prices; buys whole shares, then spends what is left one
                    share at a time on the stock furthest below its slice
 
@@ -255,8 +256,23 @@ def whole_shares(dollars, prices, order, cap, money):
     return shares
 
 
+MARKETS = {"US": "$", "NSE": "\u20b9"}
+CUR = {"sym": "$"}
+
+
+def market_of(cfg):
+    m = str((cfg or {}).get("market") or "US").upper()
+    if m not in MARKETS:
+        raise SizeError("unknown market %r in the config: use \"US\" or \"NSE\"" % m)
+    return m
+
+
 def size(rows, cfg, budget=None, prices=None, whole=None, cents=False, top=None):
     """Pure function: weights + rules -> the full sizing result (a dict)."""
+    market = market_of(cfg)
+    CUR["sym"] = MARKETS[market]
+    if market == "NSE":
+        whole = True
     budget = float(budget if budget is not None else (cfg.get("budget") or 0))
     if budget <= 0:
         raise SizeError("no budget: pass --budget or set \"budget\" in trader/config.json")
@@ -304,11 +320,11 @@ def size(rows, cfg, budget=None, prices=None, whole=None, cents=False, top=None)
             break
         worst = min(small, key=lambda r: (r["source_weight"], r["ticker"]))
         if whole and shares is not None and shares[worst["ticker"]] == 0 and prices.get(worst["ticker"], 0) > 0:
-            reason = ("one share costs $%s, more than its slice; it cannot be bought in whole shares"
-                      % _num(prices[worst["ticker"]]))
+            reason = ("one share costs %s%s, more than its slice; it cannot be bought in whole shares"
+                      % (CUR["sym"], _num(prices[worst["ticker"]])))
         else:
-            reason = "its slice ($%s) is under your $%s minimum order" % (
-                _num(dollars[worst["ticker"]]), _num(min_order))
+            reason = "its slice (%s%s) is under your %s%s minimum order" % (
+                CUR["sym"], _num(dollars[worst["ticker"]]), CUR["sym"], _num(min_order))
         dropped.append({"ticker": worst["ticker"], "reason": reason})
         keep = [r for r in keep if r["ticker"] != worst["ticker"]]
         if not keep:
@@ -329,6 +345,8 @@ def size(rows, cfg, budget=None, prices=None, whole=None, cents=False, top=None)
         "budget": budget, "cash_buffer_pct": buf_pct, "cash_buffer": cash_buffer,
         "investable": investable, "max_position_pct": cap_pct, "cap": cap,
         "min_order_usd": min_order, "whole_shares": bool(whole),
+        "market": market, "currency": "INR" if market == "NSE" else "USD",
+        "product": str(cfg.get("product") or "CNC").upper() if market == "NSE" else None,
         "positions": positions, "invested": invested,
         "idle": round(investable - invested, 2), "dropped": dropped,
     }
@@ -356,6 +374,9 @@ def orders_from(result, source=""):
         if p["capped"]:
             why += "; capped at %s%% of the %s budget" % (_num(result["max_position_pct"]), money(result["budget"]))
         o = {"symbol": p["ticker"], "side": "buy"}
+        if result.get("market") == "NSE":
+            o["exchange"] = "NSE"
+            o["product"] = result.get("product") or "CNC"
         if result["whole_shares"]:
             o["qty"] = str(int(p["shares"]))
         else:
@@ -389,12 +410,14 @@ def write_orders(path, orders, result, cfg, source=""):
 def money(x):
     x = float(x)
     if abs(x - round(x)) < 0.005:
-        return "$" + "{:,.0f}".format(round(x))
-    return "$" + "{:,.2f}".format(x)
+        return CUR["sym"] + "{:,.0f}".format(round(x))
+    return CUR["sym"] + "{:,.2f}".format(x)
 
 
 def report(result, orders, source=""):
     r = result
+    nse = r.get("market") == "NSE"
+    CUR["sym"] = MARKETS.get(r.get("market", "US"), "$")
     lines = []
     if source:
         lines.append("Copying: %s" % source)
@@ -403,7 +426,7 @@ def report(result, orders, source=""):
                     money(r["investable"]), _num(r["max_position_pct"]), money(r["cap"])))
     lines.append("")
     has_price = any("price" in p for p in r["positions"])
-    head = "%-7s %-22s %8s %11s" % ("ticker", "name", "weight", "dollars")
+    head = "%-7s %-22s %8s %11s" % ("ticker", "name", "weight", "rupees" if nse else "dollars")
     if has_price:
         head += " %10s %10s" % ("price", "shares")
     lines.append(head + "  note")
@@ -425,10 +448,12 @@ def report(result, orders, source=""):
     for d in r["dropped"]:
         lines.append("Dropped %s: %s" % (d["ticker"], d["reason"]))
     lines.append("")
-    lines.append("Proposed orders (place_stock_order arguments, nothing has been placed):")
+    lines.append("Proposed orders (%s, nothing has been placed):"
+                 % ("NSE, whole shares" if nse else "place_stock_order arguments"))
     for o in orders:
         amount = ("notional \"%s\"" % o["notional"]) if "notional" in o else ("qty \"%s\"" % o["qty"])
-        lines.append("  %s %s %s, %s, %s" % (o["side"], o["symbol"], amount, o["type"], o["time_in_force"]))
+        extra = (", %s %s" % (o.get("exchange"), o.get("product"))) if nse else ""
+        lines.append("  %s %s %s, %s, %s%s" % (o["side"], o["symbol"], amount, o["type"], o["time_in_force"], extra))
     lines.append("")
     lines.append("Next: trader-risk checks every order, then trader-broker asks you yes or no for each one.")
     lines.append("Education and tooling, not financial advice.")

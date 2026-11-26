@@ -1,0 +1,204 @@
+{
+ "symbol": "AXISBANK",
+ "note": "closes from NSE bhavcopy via the nse-bhavcopy MCP; OHLC flattened to the close before 26 Nov",
+ "data": [
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-10-26",
+   "open": 1220,
+   "high": 1220,
+   "low": 1220,
+   "close": 1220,
+   "volume": 7473806
+  },
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-10-27",
+   "open": 1205.7,
+   "high": 1205.7,
+   "low": 1205.7,
+   "close": 1205.7,
+   "volume": 7473806
+  },
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-10-28",
+   "open": 1220,
+   "high": 1220,
+   "low": 1220,
+   "close": 1220,
+   "volume": 7473806
+  },
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-10-29",
+   "open": 1225,
+   "high": 1225,
+   "low": 1225,
+   "close": 1225,
+   "volume": 7473806
+  },
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-10-30",
+   "open": 1217,
+   "high": 1217,
+   "low": 1217,
+   "close": 1217,
+   "volume": 7473806
+  },
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-11-02",
+   "open": 1209,
+   "high": 1209,
+   "low": 1209,
+   "close": 1209,
+   "volume": 7473806
+  },
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-11-03",
+   "open": 1232.7,
+   "high": 1232.7,
+   "low": 1232.7,
+   "close": 1232.7,
+   "volume": 7473806
+  },
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-11-04",
+   "open": 1232,
+   "high": 1232,
+   "low": 1232,
+   "close": 1232,
+   "volume": 7473806
+  },
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-11-05",
+   "open": 1280,
+   "high": 1280,
+   "low": 1280,
+   "close": 1280,
+   "volume": 7473806
+  },
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-11-06",
+   "open": 1322.9,
+   "high": 1322.9,
+   "low": 1322.9,
+   "close": 1322.9,
+   "volume": 7473806
+  },
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-11-09",
+   "open": 1310.7,
+   "high": 1310.7,
+   "low": 1310.7,
+   "close": 1310.7,
+   "volume": 7473806
+  },
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-11-11",
+   "open": 1336.4,
+   "high": 1336.4,
+   "low": 1336.4,
+   "close": 1336.4,
+   "volume": 7473806
+  },
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-11-12",
+   "open": 1342.9,
+   "high": 1342.9,
+   "low": 1342.9,
+   "close": 1342.9,
+   "volume": 7473806
+  },
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-11-13",
+   "open": 1331,
+   "high": 1331,
+   "low": 1331,
+   "close": 1331,
+   "volume": 7473806
+  },
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-11-16",
+   "open": 1342.4,
+   "high": 1342.4,
+   "low": 1342.4,
+   "close": 1342.4,
+   "volume": 7473806
+  },
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-11-17",
+   "open": 1369,
+   "high": 1369,
+   "low": 1369,
+   "close": 1369,
+   "volume": 7473806
+  },
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-11-18",
+   "open": 1360,
+   "high": 1360,
+   "low": 1360,
+   "close": 1360,
+   "volume": 7473806
+  },
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-11-19",
+   "open": 1380.8,
+   "high": 1380.8,
+   "low": 1380.8,
+   "close": 1380.8,
+   "volume": 7473806
+  },
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-11-20",
+   "open": 1446,
+   "high": 1446,
+   "low": 1446,
+   "close": 1446,
+   "volume": 7473806
+  },
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-11-23",
+   "open": 1388.6,
+   "high": 1388.6,
+   "low": 1388.6,
+   "close": 1388.6,
+   "volume": 7473806
+  },
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-11-25",
+   "open": 1418.1,
+   "high": 1418.1,
+   "low": 1418.1,
+   "close": 1418.1,
+   "volume": 9661584
+  },
+  {
+   "symbol": "AXISBANK",
+   "date": "2026-11-26",
+   "open": 1445.0,
+   "high": 1445.0,
+   "low": 1401.3,
+   "close": 1408.0,
+   "volume": 1
+  }
+ ]
+}

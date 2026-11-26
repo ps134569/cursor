@@ -9,6 +9,7 @@ description: >-
   never repeats an item. Use when the user says "any news on my stocks",
   "what's happening with Apple", "monitor the news", "watch my portfolio",
   "did anything break", "check the 8-Ks", or "morning briefing".
+  US-listed companies only (SEC data); for NSE or Indian stocks use /trader-nse instead.
 argument-hint: "[tickers]"
 ---
 

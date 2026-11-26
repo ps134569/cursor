@@ -10,6 +10,7 @@ description: >-
   "alert me when", "tell me if AAPL hits", "set a stop", "price target",
   "watch my stocks", "is the market open", "when does the market open",
   "get me prices", or to refresh prices before sizing, risk or tax.
+  NYSE hours and US quotes; for NSE hours (IST) and official NSE prices use /trader-nse.
 argument-hint: "[ticker] [price]"
 ---
 

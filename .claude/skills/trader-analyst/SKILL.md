@@ -10,6 +10,7 @@ description: >-
   "how did Apple's earnings look", "analyze the earnings", "what changed this
   quarter", "is revenue growing", "check the 10-Q", "compare margins", or
   "run the analyst on my holdings".
+  US-listed companies only (SEC data); for NSE or Indian stocks use /trader-nse instead.
 argument-hint: "[tickers]"
 ---
 

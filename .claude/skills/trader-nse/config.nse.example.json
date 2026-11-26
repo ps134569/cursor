@@ -1,0 +1,20 @@
+{
+  "market": "NSE",
+  "budget": 10000,
+  "cash_buffer_pct": 10,
+  "max_position_pct": 25,
+  "max_order_usd": 2500,
+  "min_order_usd": 100,
+  "max_orders_per_day": 10,
+  "max_risk_per_trade_pct": 1.5,
+  "fractional": false,
+  "product": "MIS",
+  "broker": "none",
+  "paper": true,
+  "brokerage_per_order": 20,
+  "blocked": [],
+  "allow_options": false,
+  "allow_futures": false,
+  "allow_margin": false,
+  "allow_short": false
+}

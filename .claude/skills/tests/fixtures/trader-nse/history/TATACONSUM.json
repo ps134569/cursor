@@ -1,0 +1,204 @@
+{
+ "symbol": "TATACONSUM",
+ "note": "closes from NSE bhavcopy via the nse-bhavcopy MCP; OHLC flattened to the close before 26 Nov",
+ "data": [
+  {
+   "symbol": "TATACONSUM",
+   "date": "2026-10-26",
+   "open": 936.5,
+   "high": 936.5,
+   "low": 936.5,
+   "close": 936.5,
+   "volume": 1931525
+  },
+  {
+   "symbol": "TATACONSUM",
+   "date": "2026-10-27",
+   "open": 1000,
+   "high": 1000,
+   "low": 1000,
+   "close": 1000,
+   "volume": 1931525
+  },
+  {
+   "symbol": "TATACONSUM",
+   "date": "2026-10-28",
+   "open": 1000.2,
+   "high": 1000.2,
+   "low": 1000.2,
+   "close": 1000.2,
+   "volume": 1931525
+  },
+  {
+   "symbol": "TATACONSUM",
+   "date": "2026-10-29",
+   "open": 1021,
+   "high": 1021,
+   "low": 1021,
+   "close": 1021,
+   "volume": 1931525
+  },
+  {
+   "symbol": "TATACONSUM",
+   "date": "2026-10-30",
+   "open": 1025.9,
+   "high": 1025.9,
+   "low": 1025.9,
+   "close": 1025.9,
+   "volume": 1931525
+  },
+  {
+   "symbol": "TATACONSUM",
+   "date": "2026-11-02",
+   "open": 1028.9,
+   "high": 1028.9,
+   "low": 1028.9,
+   "close": 1028.9,
+   "volume": 1931525
+  },
+  {
+   "symbol": "TATACONSUM",
+   "date": "2026-11-03",
+   "open": 1073,
+   "high": 1073,
+   "low": 1073,
+   "close": 1073,
+   "volume": 1931525
+  },
+  {
+   "symbol": "TATACONSUM",
+   "date": "2026-11-04",
+   "open": 1068,
+   "high": 1068,
+   "low": 1068,
+   "close": 1068,
+   "volume": 1931525
+  },
+  {
+   "symbol": "TATACONSUM",
+   "date": "2026-11-05",
+   "open": 1077.7,
+   "high": 1077.7,
+   "low": 1077.7,
+   "close": 1077.7,
+   "volume": 1931525
+  },
+  {
+   "symbol": "TATACONSUM",
+   "date": "2026-11-06",
+   "open": 1086.3,
+   "high": 1086.3,
+   "low": 1086.3,
+   "close": 1086.3,
+   "volume": 1931525
+  },
+  {
+   "symbol": "TATACONSUM",
+   "date": "2026-11-09",
+   "open": 1083.9,
+   "high": 1083.9,
+   "low": 1083.9,
+   "close": 1083.9,
+   "volume": 1931525
+  },
+  {
+   "symbol": "TATACONSUM",
+   "date": "2026-11-11",
+   "open": 1093,
+   "high": 1093,
+   "low": 1093,
+   "close": 1093,
+   "volume": 1931525
+  },
+  {
+   "symbol": "TATACONSUM",
+   "date": "2026-11-12",
+   "open": 1085.3,
+   "high": 1085.3,
+   "low": 1085.3,
+   "close": 1085.3,
+   "volume": 1931525
+  },
+  {
+   "symbol": "TATACONSUM",
+   "date": "2026-11-13",
+   "open": 1079,
+   "high": 1079,
+   "low": 1079,
+   "close": 1079,
+   "volume": 1931525
+  },
+  {
+   "symbol": "TATACONSUM",
+   "date": "2026-11-16",
+   "open": 1117.5,
+   "high": 1117.5,
+   "low": 1117.5,
+   "close": 1117.5,
+   "volume": 1931525
+  },
+  {
+   "symbol": "TATACONSUM",
+   "date": "2026-11-17",
+   "open": 1112.4,
+   "high": 1112.4,
+   "low": 1112.4,
+   "close": 1112.4,
+   "volume": 1931525
+  },
+  {
+   "symbol": "TATACONSUM",
+   "date": "2026-11-18",
+   "open": 1130.9,
+   "high": 1130.9,
+   "low": 1130.9,
+   "close": 1130.9,
+   "volume": 1931525
+  },
+  {
+   "symbol": "TATACONSUM",
+   "date": "2026-11-19",
+   "open": 1144,
+   "high": 1144,
+   "low": 1144,
+   "close": 1144,
+   "volume": 1931525
+  },
+  {
+   "symbol": "TATACONSUM",
+   "date": "2026-11-20",
+   "open": 1155.9,
+   "high": 1155.9,
+   "low": 1155.9,
+   "close": 1155.9,
+   "volume": 1931525
+  },
+  {
+   "symbol": "TATACONSUM",
+   "date": "2026-11-23",
+   "open": 1133,
+   "high": 1133,
+   "low": 1133,
+   "close": 1133,
+   "volume": 1931525
+  },
+  {
+   "symbol": "TATACONSUM",
+   "date": "2026-11-25",
+   "open": 1185.8,
+   "high": 1185.8,
+   "low": 1185.8,
+   "close": 1185.8,
+   "volume": 3343686
+  },
+  {
+   "symbol": "TATACONSUM",
+   "date": "2026-11-26",
+   "open": 1179.0,
+   "high": 1181.9,
+   "low": 1157.0,
+   "close": 1164.0,
+   "volume": 1
+  }
+ ]
+}

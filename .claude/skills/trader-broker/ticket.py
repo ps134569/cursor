@@ -38,7 +38,8 @@ import sys
 ALPACA_FIELDS = ("symbol", "side", "qty", "notional", "type", "time_in_force", "limit_price",
                  "stop_price", "trail_price", "trail_percent", "extended_hours", "client_order_id",
                  "order_class", "take_profit_limit_price", "stop_loss_stop_price",
-                 "stop_loss_limit_price", "advanced_instructions")
+                 "stop_loss_limit_price", "advanced_instructions",
+                 "exchange", "product", "stop_loss", "target")
 STRING_FIELDS = ("qty", "notional", "limit_price", "stop_price", "trail_price", "trail_percent",
                  "take_profit_limit_price", "stop_loss_stop_price", "stop_loss_limit_price")
 TIF_WORDS = {"day": "good for today", "gtc": "good until canceled", "opg": "at the open",
@@ -115,14 +116,46 @@ def tool_input(order):
     return out
 
 
+KITE_TYPES = {"market": "MARKET", "limit": "LIMIT", "stop": "SL-M", "stop_limit": "SL"}
+CUR = {"sym": "$"}
+
+
+def is_nse(order, cfg=None):
+    return (str(order.get("exchange") or "").upper() in ("NSE", "NFO", "BSE")
+            or str((cfg or {}).get("market") or "").upper() == "NSE")
+
+
+def kite_input(order):
+    """Arguments for Zerodha Kite's place_order (Kite Connect parameter names):
+    whole-share quantity, CNC (delivery) or MIS (intraday) product."""
+    typ = str(order.get("type", "market")).lower()
+    if order.get("notional") is not None:
+        raise TicketError("NSE orders need a whole-share qty, not a notional amount")
+    out = {"variety": "regular", "exchange": str(order.get("exchange") or "NSE").upper(),
+           "tradingsymbol": str(order.get("symbol", "")).upper(),
+           "transaction_type": str(order.get("side", "")).upper(),
+           "quantity": int(float(order.get("qty"))),
+           "product": str(order.get("product") or "CNC").upper(),
+           "order_type": KITE_TYPES.get(typ, typ.upper()),
+           "validity": "DAY" if str(order.get("time_in_force", "day")).lower() == "day"
+           else str(order.get("time_in_force")).upper()}
+    if order.get("limit_price") is not None:
+        out["price"] = float(order["limit_price"])
+    if order.get("stop_price") is not None:
+        out["trigger_price"] = float(order["stop_price"])
+    return out
+
+
 def _money(v):
     f = float(v)
     s = "{:,.2f}".format(f)
-    return "$" + (s[:-3] if s.endswith(".00") else s)
+    return CUR["sym"] + (s[:-3] if s.endswith(".00") else s)
 
 
 def plain(order):
     """BUY $1,250 of AAPL, market order, good for today"""
+    if is_nse(order):
+        CUR["sym"] = "\u20b9"
     side = str(order.get("side", "")).upper()
     sym = order.get("symbol", "?")
     if order.get("notional") is not None:
@@ -231,10 +264,18 @@ def status_of(order, risk, state, today):
 def render(order, idx, total, cfg, risk, state, today):
     ready, label, rv = status_of(order, risk, state, today)
     broker = str(cfg.get("broker", "alpaca")).lower()
+    nse = is_nse(order, cfg)
+    CUR["sym"] = "\u20b9" if nse else "$"
+    if nse and broker not in ("kite", "none"):
+        broker = "kite"
     paper = cfg.get("paper", True)
     acct = "PAPER account" if paper else "LIVE ACCOUNT, REAL MONEY"
-    lines = ["ORDER %d of %d, %s, %s" % (idx, total, acct, "Interactive Brokers" if broker == "ibkr" else "Alpaca"),
+    name = {"ibkr": "Interactive Brokers", "kite": "Zerodha Kite (NSE)", "none": "no broker connected"}.get(broker, "Alpaca")
+    lines = ["ORDER %d of %d, %s, %s" % (idx, total, acct, name),
              "  " + plain(order)]
+    if order.get("stop_loss") is not None:
+        lines.append("  stop-loss %s%s" % (_money(order["stop_loss"]),
+                                         (", target %s" % _money(order["target"])) if order.get("target") else ""))
     if order.get("why"):
         lines.append("  why: " + order["why"])
     lines.append("  " + label)
@@ -243,23 +284,34 @@ def render(order, idx, total, cfg, risk, state, today):
     if broker == "ibkr":
         lines.append("  Claude drafts this with the Interactive Brokers connector. IBKR sends it to your")
         lines.append("  IBKR account, and it only goes to the market after you approve it there.")
+    elif broker == "kite":
+        lines.append("  Claude will call the Kite connector's place_order with exactly:")
+        for l in json.dumps(kite_input(order), indent=2).splitlines():
+            lines.append("    " + l)
+        if order.get("stop_loss") is not None:
+            lines.append("  The stop-loss is a separate SL-M sell order; it is shown to you as its own ticket.")
+    elif broker == "none":
+        lines.append("  No broker is connected: this ticket is for a paper record only.")
     else:
         lines.append("  Claude will call place_stock_order with exactly:")
         for l in json.dumps(tool_input(order), indent=2).splitlines():
             lines.append("    " + l)
     if ready:
         lines.append("  Reply \"yes\" to place this one order, or \"no\" to skip it.")
-        if broker != "ibkr":
+        if broker not in ("ibkr", "none"):
             lines.append("  Claude's own card then asks again: Allow once places it, Deny stops it.")
     return "\n".join(lines), ready
 
 
 def ticket_json(order, idx, cfg, risk, state, today):
     ready, label, rv = status_of(order, risk, state, today)
+    nse = is_nse(order, cfg)
+    CUR["sym"] = "\u20b9" if nse else "$"
     return {"index": idx, "ready": ready, "status": label, "plain": plain(order),
             "fingerprint": fingerprint(order), "paper": bool(cfg.get("paper", True)),
-            "broker": cfg.get("broker", "alpaca"), "tool": "place_stock_order",
-            "tool_input": tool_input(order), "why": order.get("why", "")}
+            "broker": "kite" if nse else cfg.get("broker", "alpaca"),
+            "tool": "place_order" if nse else "place_stock_order",
+            "tool_input": kite_input(order) if nse else tool_input(order), "why": order.get("why", "")}
 
 
 # ---------------------------------------------------------------- fills -> lots
@@ -365,9 +417,18 @@ def cmd_approve(a):
            "paper": bool(cfg.get("paper", True)), "broker": cfg.get("broker", "alpaca")}
     state.setdefault("orders", []).append(rec)
     write_json(a.state, state)
+    CUR["sym"] = "\u20b9" if is_nse(order, cfg) else "$"
     print("Recorded your yes for order %d: %s." % (a.index, plain(order)))
     if str(cfg.get("broker", "alpaca")).lower() == "ibkr":
         print("Now draft it with the Interactive Brokers connector; approve it in your IBKR account.")
+    elif is_nse(order, cfg):
+        if str(cfg.get("broker", "")).lower() == "none":
+            print("No broker connected: recorded as a paper decision only.")
+        else:
+            print("Now call the Kite connector's place_order with exactly:")
+            print(json.dumps(kite_input(order), indent=2))
+            print("Claude's card shows Allow once / Deny. Then: ticket.py result --index %d --status "
+                  "placed|denied|failed" % a.index)
     else:
         print("Now call place_stock_order with exactly:")
         print(json.dumps(tool_input(order), indent=2))

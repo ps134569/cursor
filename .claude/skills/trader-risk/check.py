@@ -26,6 +26,16 @@ What blocks an order:
   duplicate     the same symbol and side twice in this batch, or already
                 placed today (trader/state/broker.json)
   daily limit   more than max_orders_per_day orders placed today
+  trade risk    an order with a "stop_loss" that could lose more than
+                max_risk_per_trade_pct of the account if the stop is hit
+
+Markets ("market" in trader/config.json):
+
+  US (default)  US stock and ETF tickers, dollars, Alpaca order shape
+  NSE           NSE equity symbols (M&M, BAJAJ-AUTO), rupees, whole-share qty
+                only (no notional: NSE has no fractional shares). F&O
+                contracts (NIFTY26DEC26100CE, HDFCBANK26DECFUT) are blocked
+                unless "allow_options" / "allow_futures" is true.
 
 Exit code 0 when every order passes, 1 when any order is blocked.
 The verdicts go to trader/state/risk.json with a fingerprint of each order,
@@ -44,15 +54,21 @@ DEFAULTS = {
     "budget": None, "cash_buffer_pct": 10, "max_position_pct": 25, "max_order_usd": 2000,
     "min_order_usd": 5, "max_orders_per_day": 10, "paper": True, "blocked": [],
     "allow_options": False, "allow_margin": False, "allow_short": False,
+    "market": "US", "allow_futures": False, "max_risk_per_trade_pct": None,
 }
+MARKETS = {"US": "$", "NSE": "\u20b9"}
 ALPACA_FIELDS = ("symbol", "side", "qty", "notional", "type", "time_in_force", "limit_price",
                  "stop_price", "trail_price", "trail_percent", "extended_hours", "client_order_id",
                  "order_class", "take_profit_limit_price", "stop_loss_stop_price",
-                 "stop_loss_limit_price", "advanced_instructions")
+                 "stop_loss_limit_price", "advanced_instructions",
+                 "exchange", "product", "stop_loss", "target")
 TYPES = {"market", "limit", "stop", "stop_limit", "trailing_stop"}
 TIFS = {"day", "gtc", "opg", "cls", "ioc", "fok"}
 OCC = re.compile(r"^[A-Z]{1,6}\d{6}[CP]\d{8}$")
 TICKER = re.compile(r"^[A-Z]{1,5}([.\-][A-Z]{1,2})?$")
+NSE_TICKER = re.compile(r"^[A-Z0-9][A-Z0-9&\-]{0,19}$")
+# NSE derivatives: monthly NIFTY26DEC26100CE / HDFCBANK26DECFUT, weekly NIFTY2612126100CE
+NSE_FNO = re.compile(r"^([A-Z&\-]+?)(\d{2}(?:[A-Z]{3}|[1-9OND]\d{2}))(?:(\d+(?:\.\d+)?)(CE|PE)|(FUT))$")
 CENT = 0.005
 
 
@@ -86,8 +102,18 @@ def _f(x):
         return None
 
 
+SYMBOL = {"cur": "$"}
+
+
 def money(x):
-    return "$" + "{:,.2f}".format(float(x)).replace(".00", "")
+    return SYMBOL["cur"] + "{:,.2f}".format(float(x)).replace(".00", "")
+
+
+def market_of(cfg):
+    m = str((cfg or {}).get("market") or "US").upper()
+    if m not in MARKETS:
+        raise RiskError("unknown market %r in the config: use \"US\" or \"NSE\"" % m)
+    return m
 
 
 def account(cfg, portfolio, prices):
@@ -134,6 +160,8 @@ def check(orders, cfg, portfolio=None, prices=None, state=None, today=None):
     """Pure function. Returns {"results": [...], "pass": n, "block": n, "warnings": [...]}."""
     c = dict(DEFAULTS)
     c.update(cfg or {})
+    market = market_of(c)
+    SYMBOL["cur"] = MARKETS[market]
     prices = {str(k).upper(): float(v) for k, v in (prices or {}).items() if _f(v)}
     today = today or datetime.date.today().isoformat()
     acct, top_warn = account(c, portfolio, prices)
@@ -174,7 +202,11 @@ def check(orders, cfg, portfolio=None, prices=None, state=None, today=None):
             reasons.append("format: unknown order type %r" % typ)
         if tif not in TIFS:
             reasons.append("format: unknown time_in_force %r" % tif)
-        if notional is not None and (typ != "market" or tif != "day"):
+        if market == "NSE" and notional is not None:
+            reasons.append("format: NSE has no fractional shares; give a whole-share qty, not a notional amount")
+        elif market == "NSE" and qty is not None and _f(qty) and abs(_f(qty) - round(_f(qty))) > 1e-9:
+            reasons.append("format: NSE trades whole shares; qty %s is not a whole number" % qty)
+        if notional is not None and market == "US" and (typ != "market" or tif != "day"):
             reasons.append("format: a notional (dollar) order must be a market order with time_in_force day")
         if typ in ("limit", "stop_limit") and o.get("limit_price") is None:
             reasons.append("format: a %s order needs a limit_price" % typ)
@@ -187,7 +219,23 @@ def check(orders, cfg, portfolio=None, prices=None, state=None, today=None):
                          % (o.get("order_class") or "advanced_instructions"))
 
         # asset
-        if sym and OCC.match(sym.replace(" ", "")):
+        fno = NSE_FNO.match(sym) if (sym and market == "NSE") else None
+        if fno:
+            if fno.group(5):
+                if not c.get("allow_futures"):
+                    reasons.append("asset: %s is a futures contract; futures are off (\"allow_futures\": false). "
+                                   "One lot is a lakhs-sized position on margin" % sym)
+                else:
+                    warns.append("futures order: losses are on the full contract value, not the margin")
+            elif not c.get("allow_options"):
+                reasons.append("asset: %s is an option contract; options are off "
+                               "(\"allow_options\": false)" % sym)
+            else:
+                warns.append("option order: options can lose 100%% of what you pay")
+        elif sym and market == "NSE":
+            if not NSE_TICKER.match(sym):
+                reasons.append("asset: %s does not look like an NSE equity symbol" % sym)
+        elif sym and OCC.match(sym.replace(" ", "")):
             if not c.get("allow_options"):
                 reasons.append("asset: %s is an option contract; options are off "
                                "(\"allow_options\": false)" % sym)
@@ -258,6 +306,24 @@ def check(orders, cfg, portfolio=None, prices=None, state=None, today=None):
                 reasons.append("short: selling more %s than you hold (%s shares); short selling is off"
                                % (sym, _num(held)))
 
+        # risk if the stop is hit
+        stop = _f(o.get("stop_loss"))
+        if o.get("stop_loss") is not None and (stop is None or stop <= 0):
+            reasons.append("format: stop_loss must be a positive price, got %r" % o.get("stop_loss"))
+        elif stop and side == "buy" and ref:
+            if stop >= ref:
+                reasons.append("trade risk: stop_loss %s is not below the price %s" % (money(stop), money(ref)))
+            elif c.get("max_risk_per_trade_pct") and value is not None:
+                n = _f(qty) if qty is not None else value / ref
+                at_risk = (ref - stop) * n
+                acct_total = acct["cash"] + sum(acct["values"].values())
+                lim = acct_total * float(c["max_risk_per_trade_pct"]) / 100.0
+                if at_risk > lim + CENT:
+                    reasons.append("trade risk: %s at risk if the stop at %s is hit, over your %s%% limit of %s"
+                                   % (money(at_risk), money(stop), _pct(c["max_risk_per_trade_pct"]), money(lim)))
+        elif side == "buy" and c.get("max_risk_per_trade_pct") and o.get("stop_loss") is None:
+            warns.append("no stop_loss on this order, so its risk per trade cannot be checked")
+
         # duplicates and the daily limit
         key = (sym, side)
         if key in seen:
@@ -289,12 +355,14 @@ def check(orders, cfg, portfolio=None, prices=None, state=None, today=None):
             "index": i, "symbol": sym, "side": side,
             "amount": money(_f(notional) or 0) if notional is not None else ("%s shares" % qty),
             "value_usd": round(value, 2) if value is not None else None,
+            "currency": "INR" if market == "NSE" else "USD",
             "fingerprint": fingerprint(o), "verdict": verdict,
             "reasons": reasons, "warnings": warns,
         })
 
     return {
         "date": today,
+        "market": market,
         "paper": bool(c.get("paper", True)),
         "results": results,
         "pass": sum(1 for r in results if r["verdict"] == "PASS"),
@@ -327,8 +395,10 @@ def report(res):
         for x in r["warnings"]:
             lines.append("        ~ " + x)
     lines.append("")
-    lines.append("%d passed, %d blocked. Cash after the passed orders: %s (%s account)."
-                 % (res["pass"], res["block"], money(res["cash_after"]), "paper" if res["paper"] else "LIVE"))
+    SYMBOL["cur"] = MARKETS.get(res.get("market", "US"), "$")
+    lines.append("%d passed, %d blocked. Cash after the passed orders: %s (%s %saccount)."
+                 % (res["pass"], res["block"], money(res["cash_after"]), "paper" if res["paper"] else "LIVE",
+                    "NSE " if res.get("market") == "NSE" else ""))
     if res["block"]:
         lines.append("Blocked orders do not go to the broker. Fix the order or your rules, then check again.")
     else:

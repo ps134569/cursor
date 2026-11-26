@@ -58,11 +58,14 @@ def read_json(path, what, required=True):
         raise RebalanceError("%s is not valid JSON: %s" % (path, e))
 
 
+CUR = {"sym": "$"}
+
+
 def money(x):
     x = float(x)
     sign = "-" if x < -0.004 else ""
     s = "{:,.2f}".format(abs(x))
-    return sign + "$" + (s[:-3] if s.endswith(".00") else s)
+    return sign + CUR["sym"] + (s[:-3] if s.endswith(".00") else s)
 
 
 def fmt_qty(x):
@@ -140,7 +143,9 @@ def plan(portfolio, prices, weights, cfg, band=None, sell_untracked=False):
     buf = total * float(c["cash_buffer_pct"]) / 100.0
     cap = total * float(c["max_position_pct"]) / 100.0
     target = capped_targets(weights, total - buf, cap)
-    whole = not c.get("fractional", True)
+    nse = str(c.get("market") or "US").upper() == "NSE"
+    CUR["sym"] = "\u20b9" if nse else "$"
+    whole = nse or not c.get("fractional", True)
     min_o, max_o = float(c.get("min_order_usd") or 0), float(c.get("max_order_usd") or 0)
 
     rows, sells, buys, notes = [], [], [], []
@@ -225,6 +230,10 @@ def plan(portfolio, prices, weights, cfg, band=None, sell_untracked=False):
         o.update({"type": "market", "time_in_force": "day", "why": b["why"]})
         orders.append(o)
 
+    if nse:
+        for o in orders:
+            o["exchange"] = "NSE"
+            o["product"] = "CNC"
     spent = sum(o["_usd"] for o in orders if o["side"] == "buy")
     return {"account_value": round(total, 2), "cash": round(cash, 2), "cash_buffer": round(buf, 2),
             "cap": round(cap, 2), "band": band, "rows": rows, "orders": orders, "notes": notes,

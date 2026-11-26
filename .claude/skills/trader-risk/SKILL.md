@@ -10,6 +10,7 @@ description: >-
   an order that passed. Use when the user says "check my orders", "is this
   safe", "risk check", "does this break my rules", "can I place this", or
   before /trader-broker, always.
+  Also checks NSE orders in rupees (whole shares, F&O contracts blocked unless allowed) and the rupees at risk per trade when an order carries a stop_loss.
 argument-hint: "[path to orders.json]"
 ---
 
@@ -90,6 +91,18 @@ AAPL lands exactly on the 25% cap ($1,250 of $5,000), which is allowed. A
 sixth order, another $100 of AAPL, is blocked three ways: it would dip into
 the $500 cash buffer, put AAPL over its 25% cap, and repeat AAPL in the same
 batch.
+
+## NSE (India)
+
+With `"market": "NSE"` the check speaks rupees and NSE:
+
+- symbols like `RELIANCE`, `M&M`, `BAJAJ-AUTO` pass the asset check;
+- NSE has no fractional shares: a `notional` order or a fractional `qty` is blocked;
+- F&O contracts are recognised (`NIFTY26DEC26100CE`, weekly `NIFTY26D0126100CE`,
+  `HDFCBANK26DECFUT`) and blocked unless `"allow_options"` / `"allow_futures"` is true;
+- `"max_risk_per_trade_pct"` (any market): when an order has a `stop_loss`
+  (`/trader-nse plan` adds one), the rupees lost if the stop is hit must stay
+  under that percent of the account. A stop at or above the price is blocked.
 
 ## What it never does
 

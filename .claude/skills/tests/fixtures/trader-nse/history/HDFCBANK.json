@@ -1,0 +1,204 @@
+{
+ "symbol": "HDFCBANK",
+ "note": "closes from NSE bhavcopy via the nse-bhavcopy MCP; OHLC flattened to the close before 26 Nov",
+ "data": [
+  {
+   "symbol": "HDFCBANK",
+   "date": "2026-10-26",
+   "open": 688.05,
+   "high": 688.05,
+   "low": 688.05,
+   "close": 688.05,
+   "volume": 41131792
+  },
+  {
+   "symbol": "HDFCBANK",
+   "date": "2026-10-27",
+   "open": 680.2,
+   "high": 680.2,
+   "low": 680.2,
+   "close": 680.2,
+   "volume": 41131792
+  },
+  {
+   "symbol": "HDFCBANK",
+   "date": "2026-10-28",
+   "open": 685.3,
+   "high": 685.3,
+   "low": 685.3,
+   "close": 685.3,
+   "volume": 41131792
+  },
+  {
+   "symbol": "HDFCBANK",
+   "date": "2026-10-29",
+   "open": 683.3,
+   "high": 683.3,
+   "low": 683.3,
+   "close": 683.3,
+   "volume": 41131792
+  },
+  {
+   "symbol": "HDFCBANK",
+   "date": "2026-10-30",
+   "open": 692.8,
+   "high": 692.8,
+   "low": 692.8,
+   "close": 692.8,
+   "volume": 41131792
+  },
+  {
+   "symbol": "HDFCBANK",
+   "date": "2026-11-02",
+   "open": 700,
+   "high": 700,
+   "low": 700,
+   "close": 700,
+   "volume": 41131792
+  },
+  {
+   "symbol": "HDFCBANK",
+   "date": "2026-11-03",
+   "open": 725.5,
+   "high": 725.5,
+   "low": 725.5,
+   "close": 725.5,
+   "volume": 41131792
+  },
+  {
+   "symbol": "HDFCBANK",
+   "date": "2026-11-04",
+   "open": 736.7,
+   "high": 736.7,
+   "low": 736.7,
+   "close": 736.7,
+   "volume": 41131792
+  },
+  {
+   "symbol": "HDFCBANK",
+   "date": "2026-11-05",
+   "open": 760,
+   "high": 760,
+   "low": 760,
+   "close": 760,
+   "volume": 41131792
+  },
+  {
+   "symbol": "HDFCBANK",
+   "date": "2026-11-06",
+   "open": 788.25,
+   "high": 788.25,
+   "low": 788.25,
+   "close": 788.25,
+   "volume": 41131792
+  },
+  {
+   "symbol": "HDFCBANK",
+   "date": "2026-11-09",
+   "open": 798.15,
+   "high": 798.15,
+   "low": 798.15,
+   "close": 798.15,
+   "volume": 41131792
+  },
+  {
+   "symbol": "HDFCBANK",
+   "date": "2026-11-11",
+   "open": 806.6,
+   "high": 806.6,
+   "low": 806.6,
+   "close": 806.6,
+   "volume": 41131792
+  },
+  {
+   "symbol": "HDFCBANK",
+   "date": "2026-11-12",
+   "open": 812.3,
+   "high": 812.3,
+   "low": 812.3,
+   "close": 812.3,
+   "volume": 41131792
+  },
+  {
+   "symbol": "HDFCBANK",
+   "date": "2026-11-13",
+   "open": 804,
+   "high": 804,
+   "low": 804,
+   "close": 804,
+   "volume": 41131792
+  },
+  {
+   "symbol": "HDFCBANK",
+   "date": "2026-11-16",
+   "open": 816.5,
+   "high": 816.5,
+   "low": 816.5,
+   "close": 816.5,
+   "volume": 41131792
+  },
+  {
+   "symbol": "HDFCBANK",
+   "date": "2026-11-17",
+   "open": 814.95,
+   "high": 814.95,
+   "low": 814.95,
+   "close": 814.95,
+   "volume": 41131792
+  },
+  {
+   "symbol": "HDFCBANK",
+   "date": "2026-11-18",
+   "open": 808.15,
+   "high": 808.15,
+   "low": 808.15,
+   "close": 808.15,
+   "volume": 41131792
+  },
+  {
+   "symbol": "HDFCBANK",
+   "date": "2026-11-19",
+   "open": 821.8,
+   "high": 821.8,
+   "low": 821.8,
+   "close": 821.8,
+   "volume": 41131792
+  },
+  {
+   "symbol": "HDFCBANK",
+   "date": "2026-11-20",
+   "open": 846,
+   "high": 846,
+   "low": 846,
+   "close": 846,
+   "volume": 41131792
+  },
+  {
+   "symbol": "HDFCBANK",
+   "date": "2026-11-23",
+   "open": 817.8,
+   "high": 817.8,
+   "low": 817.8,
+   "close": 817.8,
+   "volume": 41131792
+  },
+  {
+   "symbol": "HDFCBANK",
+   "date": "2026-11-25",
+   "open": 846.2,
+   "high": 846.2,
+   "low": 846.2,
+   "close": 846.2,
+   "volume": 48187313
+  },
+  {
+   "symbol": "HDFCBANK",
+   "date": "2026-11-26",
+   "open": 849.1,
+   "high": 871.6,
+   "low": 844.3,
+   "close": 862.0,
+   "volume": 1
+  }
+ ]
+}

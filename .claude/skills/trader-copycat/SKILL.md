@@ -10,6 +10,7 @@ description: >-
   Buffett", "copy Berkshire", "what does Ackman own", "reverse engineer this
   investor", "show me their 13F", "what did they buy last quarter", "copy the
   top 5", or names any fund or famous investor.
+  US-listed companies only (SEC data); for NSE or Indian stocks use /trader-nse instead.
 argument-hint: "[investor, fund or CIK] [--top N]"
 ---
 

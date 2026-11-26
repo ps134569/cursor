@@ -1,0 +1,204 @@
+{
+ "symbol": "ITC",
+ "note": "closes from NSE bhavcopy via the nse-bhavcopy MCP; OHLC flattened to the close before 26 Nov",
+ "data": [
+  {
+   "symbol": "ITC",
+   "date": "2026-10-26",
+   "open": 260.5,
+   "high": 260.5,
+   "low": 260.5,
+   "close": 260.5,
+   "volume": 23763511
+  },
+  {
+   "symbol": "ITC",
+   "date": "2026-10-27",
+   "open": 260,
+   "high": 260,
+   "low": 260,
+   "close": 260,
+   "volume": 23763511
+  },
+  {
+   "symbol": "ITC",
+   "date": "2026-10-28",
+   "open": 259.5,
+   "high": 259.5,
+   "low": 259.5,
+   "close": 259.5,
+   "volume": 23763511
+  },
+  {
+   "symbol": "ITC",
+   "date": "2026-10-29",
+   "open": 265,
+   "high": 265,
+   "low": 265,
+   "close": 265,
+   "volume": 23763511
+  },
+  {
+   "symbol": "ITC",
+   "date": "2026-10-30",
+   "open": 265.6,
+   "high": 265.6,
+   "low": 265.6,
+   "close": 265.6,
+   "volume": 23763511
+  },
+  {
+   "symbol": "ITC",
+   "date": "2026-11-02",
+   "open": 266.4,
+   "high": 266.4,
+   "low": 266.4,
+   "close": 266.4,
+   "volume": 23763511
+  },
+  {
+   "symbol": "ITC",
+   "date": "2026-11-03",
+   "open": 273.9,
+   "high": 273.9,
+   "low": 273.9,
+   "close": 273.9,
+   "volume": 23763511
+  },
+  {
+   "symbol": "ITC",
+   "date": "2026-11-04",
+   "open": 280,
+   "high": 280,
+   "low": 280,
+   "close": 280,
+   "volume": 23763511
+  },
+  {
+   "symbol": "ITC",
+   "date": "2026-11-05",
+   "open": 278.85,
+   "high": 278.85,
+   "low": 278.85,
+   "close": 278.85,
+   "volume": 23763511
+  },
+  {
+   "symbol": "ITC",
+   "date": "2026-11-06",
+   "open": 283.15,
+   "high": 283.15,
+   "low": 283.15,
+   "close": 283.15,
+   "volume": 23763511
+  },
+  {
+   "symbol": "ITC",
+   "date": "2026-11-09",
+   "open": 278.8,
+   "high": 278.8,
+   "low": 278.8,
+   "close": 278.8,
+   "volume": 23763511
+  },
+  {
+   "symbol": "ITC",
+   "date": "2026-11-11",
+   "open": 285,
+   "high": 285,
+   "low": 285,
+   "close": 285,
+   "volume": 23763511
+  },
+  {
+   "symbol": "ITC",
+   "date": "2026-11-12",
+   "open": 284.05,
+   "high": 284.05,
+   "low": 284.05,
+   "close": 284.05,
+   "volume": 23763511
+  },
+  {
+   "symbol": "ITC",
+   "date": "2026-11-13",
+   "open": 285,
+   "high": 285,
+   "low": 285,
+   "close": 285,
+   "volume": 23763511
+  },
+  {
+   "symbol": "ITC",
+   "date": "2026-11-16",
+   "open": 295.1,
+   "high": 295.1,
+   "low": 295.1,
+   "close": 295.1,
+   "volume": 23763511
+  },
+  {
+   "symbol": "ITC",
+   "date": "2026-11-17",
+   "open": 293.3,
+   "high": 293.3,
+   "low": 293.3,
+   "close": 293.3,
+   "volume": 23763511
+  },
+  {
+   "symbol": "ITC",
+   "date": "2026-11-18",
+   "open": 296.6,
+   "high": 296.6,
+   "low": 296.6,
+   "close": 296.6,
+   "volume": 23763511
+  },
+  {
+   "symbol": "ITC",
+   "date": "2026-11-19",
+   "open": 301,
+   "high": 301,
+   "low": 301,
+   "close": 301,
+   "volume": 23763511
+  },
+  {
+   "symbol": "ITC",
+   "date": "2026-11-20",
+   "open": 299.1,
+   "high": 299.1,
+   "low": 299.1,
+   "close": 299.1,
+   "volume": 23763511
+  },
+  {
+   "symbol": "ITC",
+   "date": "2026-11-23",
+   "open": 301,
+   "high": 301,
+   "low": 301,
+   "close": 301,
+   "volume": 23763511
+  },
+  {
+   "symbol": "ITC",
+   "date": "2026-11-25",
+   "open": 309.25,
+   "high": 309.25,
+   "low": 309.25,
+   "close": 309.25,
+   "volume": 41071647
+  },
+  {
+   "symbol": "ITC",
+   "date": "2026-11-26",
+   "open": 309.3,
+   "high": 311.2,
+   "low": 305.4,
+   "close": 307.0,
+   "volume": 1
+  }
+ ]
+}

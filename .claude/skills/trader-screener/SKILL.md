@@ -9,6 +9,7 @@ description: >-
   "screen for stocks", "find me companies that", "filter my watchlist",
   "which of these pass my rules", "shortlist candidates", "rank these
   stocks", or "growing companies under 30 times earnings".
+  Works on NSE stocks too, with the technical metrics /trader-nse builds from official NSE prices.
 argument-hint: "[metrics file] [--rules rules.json]"
 ---
 
@@ -35,6 +36,16 @@ python3 "${CLAUDE_SKILL_DIR}/screen.py" --help
 - Rules: a JSON file, `rules.example.json` in this folder to start from.
 - Writes `trader/shortlist.json` with `--out`: who passed, their score and
   why, who failed and why.
+
+## NSE stocks
+
+For Indian stocks the inputs are technical, from official NSE prices:
+`/trader-nse` runs `nse.py metrics trader/nse/history --asof <date>` which
+writes `trader/metrics.json` with `ret_1d`, `ret_5d`, `ret_20d`, `vs_sma20`,
+`sma5_over_sma20`, `off_high`, `vol_ratio`, `daily_vol_pct`, `atr_pct` and
+`sector`. Any rule or rank in this file can use them, e.g.
+`{"metric": "vs_sma20", "op": ">", "value": 0}` or
+`{"metric": "sector", "op": "not in", "value": ["Metal"]}`.
 
 ## The rules file
 

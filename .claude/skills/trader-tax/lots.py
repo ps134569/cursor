@@ -32,6 +32,16 @@ The rules it applies (US federal, the arithmetic only):
                 It checks your other lots, the buys in trader/orders.json and
                 the loss sales you recorded. It cannot see your IRA, your
                 spouse's accounts or other brokers: those count too.
+
+India ("market": "NSE" in trader/config.json, or --country IN):
+  term          long term if a listed share is held MORE than 12 months
+  wash sale     not checked: the Income-tax Act has no wash-sale rule
+  estimate      on the financial year (April to March): short-term gains 20%,
+                long-term gains 12.5% above the Rs 1.25 lakh yearly exemption,
+                plus 4% cess; a short-term loss offsets either kind, a
+                long-term loss only long-term gains. Rates as of the July 2024
+                budget. Intraday (bought and sold the same day) is speculative
+                business income at your slab rate, outside these lots.
 """
 
 import argparse
@@ -43,6 +53,9 @@ import sys
 FAMILIES = [{"GOOGL", "GOOG"}, {"BRK.A", "BRK.B", "BRK-A", "BRK-B"}, {"FOXA", "FOX"},
             {"NWSA", "NWS"}, {"LLYVA", "LLYVK"}, {"LEN", "LEN.B"}, {"UA", "UAA"}]
 EPS = 1e-9
+MODE = {"country": "US"}
+IN_RATES = {"stcg": 0.20, "ltcg": 0.125, "ltcg_exempt": 125000.0, "cess": 0.04,
+            "as_of": "rates from the July 2024 Union Budget; check the current year's"}
 
 
 class TaxError(Exception):
@@ -80,7 +93,7 @@ def day(s):
 def money(x):
     x = float(x)
     sign = "-" if x < -0.004 else ""
-    return "%s$%s" % (sign, "{:,.2f}".format(abs(x)))
+    return "%s%s%s" % (sign, "\u20b9" if MODE["country"] == "IN" else "$", "{:,.2f}".format(abs(x)))
 
 
 def fmt_qty(x):
@@ -234,6 +247,8 @@ def wash_check(ticker, sold, used, portfolio, orders, prices):
     used: the lots consumed by the sale [{id, shares}]. Shares bought within
     30 days before or after the sale that you still hold after it count, and
     so do planned buys in trader/orders.json."""
+    if MODE["country"] == "IN":
+        return []
     fam = family(ticker)
     sold_from = {u["id"]: u["shares"] for u in used}
     hits = []
@@ -371,14 +386,56 @@ def realized_ytd(state, year):
     return {k: (round(v, 2) if isinstance(v, float) else v) for k, v in out.items()}
 
 
+def fy_bounds(today):
+    """Indian financial year (1 April to 31 March) that contains today."""
+    start = datetime.date(today.year if today.month >= 4 else today.year - 1, 4, 1)
+    return start, datetime.date(start.year + 1, 3, 31)
+
+
+def realized_fy(state, today):
+    lo, hi = fy_bounds(today)
+    out = {"short": 0.0, "long": 0.0, "count": 0, "fy": "%d-%02d" % (lo.year, (lo.year + 1) % 100)}
+    for r in (state or {}).get("realized", []):
+        try:
+            d = day(r.get("date"))
+        except TaxError:
+            continue
+        if lo <= d <= hi:
+            out["short"] += float(r.get("short", 0))
+            out["long"] += float(r.get("long", 0))
+            out["count"] += 1
+    out["short"], out["long"] = round(out["short"], 2), round(out["long"], 2)
+    return out
+
+
+def india_estimate(short, long_):
+    """Rough Indian capital gains tax on listed equity for one financial year."""
+    st, lt = float(short), float(long_)
+    if st < 0 and lt > 0:
+        used = min(-st, lt)
+        st, lt = st + used, lt - used
+    taxable_lt = max(0.0, lt - IN_RATES["ltcg_exempt"])
+    base = IN_RATES["stcg"] * max(st, 0.0) + IN_RATES["ltcg"] * taxable_lt
+    return {"short_after_setoff": round(st, 2), "long_after_setoff": round(lt, 2),
+            "long_taxable": round(taxable_lt, 2), "tax": round(base * (1 + IN_RATES["cess"]), 2),
+            "carry_forward_loss": round(-min(st, 0.0) - min(lt, 0.0), 2), "rates": IN_RATES["as_of"]}
+
+
 # ---------------------------------------------------------------- CLI
 
 NOT_ADVICE = ("Not tax advice: arithmetic on your lots. Wash-sale rules also count buys in your IRA, "
               "your spouse's accounts and other brokers, which this tool cannot see. Check with a tax "
               "professional before you act.")
+NOT_ADVICE_IN = ("Not tax advice: arithmetic on your lots under Indian rules as commonly published. Intraday "
+                 "and F&O are business income, outside these lots. Check with a chartered accountant.")
 
 
 def _inputs(a):
+    cfg = read_json(getattr(a, "config", None), "config", required=False) or {}
+    country = (getattr(a, "country", None) or ("IN" if str(cfg.get("market", "")).upper() == "NSE" else "US")).upper()
+    if country not in ("US", "IN"):
+        raise TaxError("country must be US or IN")
+    MODE["country"] = country
     portfolio = read_json(a.portfolio, "portfolio (lots)")
     pdoc = read_json(a.prices, "prices", required=False) or {}
     prices = {str(k).upper(): float(v) for k, v in (pdoc.get("prices", pdoc) or {}).items()
@@ -409,11 +466,22 @@ def cmd_report(a):
                                                        money(r["gain"]), r["term"], r["long_term_on"]))
     for t in missing:
         print("No price for %s: add it to trader/prices.json (trader-alerts: alerts.py quote %s --write)" % (t, t))
-    ytd = realized_ytd(state, today.year)
     print("")
+    if MODE["country"] == "IN":
+        fy = realized_fy(state, today)
+        est = india_estimate(fy["short"], fy["long"])
+        print("Realized in FY %s (recorded sales): %s short term, %s long term." % (fy["fy"], money(fy["short"]),
+                                                                                 money(fy["long"])))
+        print("Rough tax on that: %s (20%% short term, 12.5%% long term above %s, plus 4%% cess; %s)."
+              % (money(est["tax"]), money(IN_RATES["ltcg_exempt"]), IN_RATES["as_of"]))
+        if est["carry_forward_loss"]:
+            print("Loss to carry forward: %s (file your return on time to keep it)." % money(est["carry_forward_loss"]))
+        print(NOT_ADVICE_IN)
+        return 0
+    ytd = realized_ytd(state, today.year)
     print("Realized in %d (recorded sales): %s short term, %s long term, %s disallowed by wash sales."
           % (today.year, money(ytd["short"]), money(ytd["long"]), money(ytd["disallowed"])))
-    print(NOT_ADVICE)
+    print(NOT_ADVICE_IN if MODE["country"] == "IN" else NOT_ADVICE)
     return 0
 
 
@@ -451,7 +519,7 @@ def cmd_sell(a):
         elif sale["gain"] < 0:
             print("No wash-sale conflict found. Do not buy %s again before %s."
                   % ("/".join(sorted(family(t))), rebuy_date(today)))
-        print(NOT_ADVICE)
+        print(NOT_ADVICE_IN if MODE["country"] == "IN" else NOT_ADVICE)
     if a.record:
         portfolio, state = record_sale(portfolio, t, sale, today, float(price), state)
         write_json(a.portfolio, portfolio)
@@ -479,7 +547,7 @@ def cmd_harvest(a):
     if not cands:
         print("No lot has a loss of at least %s%s." % (money(a.min_loss),
                                                       (" and %s%%" % a.min_pct) if a.min_pct else ""))
-        print(NOT_ADVICE)
+        print(NOT_ADVICE_IN if MODE["country"] == "IN" else NOT_ADVICE)
         return 1
     for c in cands:
         print("%-6s sell %s shares (lots %s) at %s: est. loss %s (%.2f%%), %s short term, %s long term"
@@ -496,7 +564,7 @@ def cmd_harvest(a):
     if a.write:
         print("Wrote %d proposed sell order(s) to %s. trader-risk checks them next." % (len(props), a.write)
               if props else "Nothing written: every candidate has a wash-sale conflict.")
-    print(NOT_ADVICE)
+    print(NOT_ADVICE_IN if MODE["country"] == "IN" else NOT_ADVICE)
     return 0
 
 
@@ -504,16 +572,21 @@ def cmd_wash(a):
     portfolio, prices, state, orders, today = _inputs(a)
     t = a.ticker.upper()
     when = day(a.date) if a.date else today
+    if MODE["country"] == "IN":
+        print("India has no wash-sale rule in the Income-tax Act, so buying %s back is not checked here. "
+              "A sale and quick rebuy done only to book a loss can still be questioned." % t)
+        print(NOT_ADVICE_IN)
+        return 0
     hits = recent_loss_sales(t, when, state.get("realized", []))
     if not hits:
         print("No recorded loss sale of %s in the 30 days before %s. Buying it then is not a wash sale "
               "against anything this tool knows about." % ("/".join(sorted(family(t))), when))
-        print(NOT_ADVICE)
+        print(NOT_ADVICE_IN if MODE["country"] == "IN" else NOT_ADVICE)
         return 0
     for r in hits:
         print("WASH SALE: you sold %s %s at a %s loss on %s. Buying %s before %s would disallow that loss."
               % (fmt_qty(r["shares"]), r["symbol"], money(r["gain"]), r["date"], t, rebuy_date(day(r["date"]))))
-    print(NOT_ADVICE)
+    print(NOT_ADVICE_IN if MODE["country"] == "IN" else NOT_ADVICE)
     return 1
 
 
@@ -529,6 +602,8 @@ def main(argv=None):
         p.add_argument("--orders", default="trader/orders.json", help="planned buys count for wash sales")
         p.add_argument("--today", help="YYYY-MM-DD (default: today)")
         p.add_argument("--json", action="store_true")
+        p.add_argument("--config", default="trader/config.json", help='"market": "NSE" switches to Indian rules')
+        p.add_argument("--country", choices=["US", "IN"], help="override the config: US or IN rules")
 
     p = sub.add_parser("report", help="unrealized gains and losses")
     common(p)

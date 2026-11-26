@@ -11,6 +11,7 @@ description: >-
   Pelosi buying", "track Nancy Pelosi", "Congress trades", "politician stock
   trades", "did any congressman buy X", "alert me when Pelosi files", or
   "run the Pelosi skill".
+  US Congress and US-listed stocks only; Indian markets have no equivalent filing here.
 argument-hint: "[member name] [--read]"
 ---
 

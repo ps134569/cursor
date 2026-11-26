@@ -10,6 +10,7 @@ description: >-
   user says "I have $5,000", "size my trades", "how much of each should I
   buy", "manage my budget", "split my money", "keep 10% in cash", "no stock
   over 25%", "set my rules", or after /trader-copycat writes targets.
+  Also sizes NSE stocks in rupees and whole shares with "market": "NSE".
 argument-hint: "[budget in dollars]"
 ---
 
@@ -93,6 +94,18 @@ The first order it writes is
 `{"symbol": "AAPL", "side": "buy", "notional": "1250", "type": "market", "time_in_force": "day"}`.
 Keep the weights to two decimals or more: weights already rounded to one
 decimal (30.7 / 23.9 / ...) can move a slice by a dollar.
+
+## NSE (India)
+
+Set `"market": "NSE"` in `trader/config.json` (see
+`trader-nse/config.nse.example.json`). Then every amount is in rupees, sizing is
+always whole shares (NSE has no fractional shares), a price for every stock is
+required, and each order carries `"exchange": "NSE"` and `"product"` (`CNC`
+delivery or `MIS` intraday, from the config). The `min_order_usd` and
+`max_order_usd` keys keep their names and mean rupees. With a small budget say
+how much is left idle and why: ₹10,000 over four stocks buys one share of a
+₹2,000 stock. Prices come from the NSE connectors (`get_bulk_quote`), via
+`/trader-nse`.
 
 ## Rules
 
