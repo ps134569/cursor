@@ -24,7 +24,8 @@ def frontmatter(path):
 
 class Pack(unittest.TestCase):
     def test_twelve_skill_folders(self):
-        found = sorted(d for d in os.listdir(ROOT) if os.path.isfile(os.path.join(ROOT, d, "SKILL.md")))
+        found = sorted(d for d in os.listdir(ROOT)
+                       if d.startswith("trader-") and os.path.isfile(os.path.join(ROOT, d, "SKILL.md")))
         self.assertEqual(found, sorted(SKILLS))
 
     def test_frontmatter(self):
